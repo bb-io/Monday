@@ -45,6 +45,15 @@ public class ItemActions(InvocationContext invocationContext) : AppInvocable(inv
         return item;
     }
 
+    [Action("Get column value", Description = "Retrieves an item's column text and raw value. Mirror and connected-board columns may not provide meaningful generic values.")]
+    public async Task<GetColumnValueResponse> GetColumnValueAsync([ActionParameter] GetColumnValueRequest input)
+    {
+        var variables = new { ids = long.Parse(input.ItemId), column_ids = new[] { input.ColumnId } };
+        var request = new ApiRequest(GraphQlQueries.GetItemColumnValue, variables, Creds);
+        var response = await Client.ExecuteWithErrorHandling<DataWrapperDto<ColumnValueQueryResponse>>(request);
+        return GetColumnValueResponse.FromQuery(response?.Data, input);
+    }
+
     [Action("Get subitems", Description = "Retrieves all subitems for a specified item, including their fields")]
     public async Task<SearchSubitemsResponse> GetSubitemsAsync([ActionParameter] ItemIdentifier itemIdentifier)
     {
