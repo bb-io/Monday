@@ -21,8 +21,9 @@ public class ItemActions(InvocationContext invocationContext) : AppInvocable(inv
 {
     private readonly ItemHelper _itemHelper = new(invocationContext);
     
-    [Action("Search items", Description = "Retrieves all items from a specific board")]
-    public async Task<SearchItemsResponse> SearchItemsAsync([ActionParameter] BoardIdentifier boardIdentifier)
+    [Action("Search items", Description = "Search items on a board by name and status")]
+    public async Task<SearchItemsResponse> SearchItemsAsync([ActionParameter] BoardIdentifier boardIdentifier,
+        [ActionParameter] SearchItemsRequest? input = null)
     {
         var variables = new Dictionary<string, object> { ["ids"] = long.Parse(boardIdentifier.BoardId) };
         var items = await Client.PaginateByCursor<BoardItemsResponse, ItemResponse>(
@@ -31,10 +32,21 @@ public class ItemActions(InvocationContext invocationContext) : AppInvocable(inv
                         GraphQlQueries.GetNextItemsPage)
                     ?? throw new PluginApplicationException($"Unable to find a board with the specified ID ({boardIdentifier.BoardId})");
 
+        return FilterItems(items, input);
+    }
+
+    public static SearchItemsResponse FilterItems(IEnumerable<ItemResponse> items, SearchItemsRequest? input)
+    {
+        if (!string.IsNullOrWhiteSpace(input?.ItemNameContains))
+            items = items.Where(x => x.Name.Contains(input.ItemNameContains, StringComparison.OrdinalIgnoreCase));
+        if (!string.IsNullOrWhiteSpace(input?.Status))
+            items = items.Where(x => string.Equals(x.Status, input.Status, StringComparison.OrdinalIgnoreCase));
+
+        var filteredItems = items.ToList();
         return new()
         {
-            Items = items,
-            TotalCount = items.Count
+            Items = filteredItems,
+            TotalCount = filteredItems.Count
         };
     }
 
