@@ -198,6 +198,21 @@ public static class GraphQlQueries
         }
     ";
 
+    public const string GetItemColumnValue = @"
+        query($ids: ID!, $column_ids: [String!]) {
+            items(ids: [$ids]) {
+                board { id }
+                column_values(ids: $column_ids) {
+                    id
+                    type
+                    text
+                    value
+                    column { title }
+                }
+            }
+        }
+    ";
+
     public const string GetUsers = @"
         query {
             users {
