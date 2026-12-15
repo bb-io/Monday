@@ -42,7 +42,7 @@ If you are a member or admin of a Monday.com account, follow these steps to acce
 
 ### Items
 
-- **Search items**: Retrieves all items from a specific board.
+- **Search items**: Searches items on a board.
 - **Get item**: Retrieves an item by its specified ID.
 - **Get column value**: Retrieves the text and raw JSON value for a selected item column.
 - **Get subitems**: Retrieves all subitems for a specified item, including their fields.
